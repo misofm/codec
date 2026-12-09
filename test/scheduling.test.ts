@@ -17,11 +17,6 @@ import {
 } from "../src/index.js";
 import { FlacDecoderLive, FlacEncoderLive } from "../src/node.js";
 
-// Browsers dispatch Effect's default scheduler through setTimeout(0), clamped to
-// at least 4 ms, so every dispatch during a CPU-bound encode or decode is idle
-// time. These tests count dispatches with an in-memory source and sink, where no
-// I/O hides them, and catch a per-block yield coming back.
-
 const BLOCK_FRAMES = 4_096;
 const BLOCKS = 256;
 const format = new PcmFormat({
@@ -43,7 +38,6 @@ const countingScheduler = () => {
   return { counter, layer };
 };
 
-/** A clock whose monotonic time advances by `stepNanos` on every read. */
 const steppingClock = (stepNanos: bigint): Clock.Clock => {
   let now = 0n;
   const monotonic = () => (now += stepNanos);
@@ -111,8 +105,6 @@ describe("cooperative scheduling", () => {
       ),
     );
     expect(sink.length).toBeGreaterThan(0);
-    // The runtime still yields after its operation budget during a long,
-    // fully synchronous encode, but far less often than once per block.
     expect(counter.dispatches).toBeGreaterThan(0);
     expect(counter.dispatches).toBeLessThanOrEqual(BLOCKS / 16);
   });
@@ -122,7 +114,6 @@ describe("cooperative scheduling", () => {
       const { counter, layer } = countingScheduler();
       return encodeBlocks(32).pipe(
         Effect.provideService(Clock.Clock, steppingClock(stepNanos)),
-        // Isolate the time slice from the runtime's operation budget.
         Effect.provideService(
           Scheduler.MaxOpsBeforeYield,
           Number.MAX_SAFE_INTEGER,
@@ -132,11 +123,8 @@ describe("cooperative scheduling", () => {
         Effect.map(() => counter.dispatches),
       );
     };
-    // Every clock read advances 150 ms, so each block crosses a 100 ms slice.
     expect(await Effect.runPromise(run(150_000_000n))).toBe(32);
-    // At 60 ms per read, a slice is crossed on every second block.
     expect(await Effect.runPromise(run(60_000_000n))).toBe(16);
-    // A clock that never crosses a slice adds no dispatches of its own.
     expect(await Effect.runPromise(run(0n))).toBe(0);
   });
 
@@ -180,7 +168,6 @@ describe("cooperative scheduling", () => {
         const fiber = yield* Effect.forkChild(
           encodeFlac(endless, new MemorySink(), { format }),
         );
-        // This timer can only fire once the encoding fiber yields.
         yield* Effect.sleep("20 millis");
         yield* Fiber.interrupt(fiber);
         return yield* Fiber.await(fiber);

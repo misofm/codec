@@ -1,16 +1,12 @@
 import * as Effect from "effect/Effect";
 
-/** How a pinned Wasm asset is identified and how its failures are typed. */
 export interface PinnedWasmAsset<E> {
-  /** "encoder" or "decoder", used in failure details. */
   readonly label: string;
   readonly maxBytes: number;
   readonly sha256: string;
   readonly expectedImports: ReadonlyArray<string>;
   readonly expectedExports: ReadonlyArray<string>;
-  /** Failure while checking or compiling the asset bytes (`wasm-compile`). */
   readonly compileError: (detail: string, cause?: unknown) => E;
-  /** The compiled module does not have the pinned imports/exports (`wasm-abi`). */
   readonly abiError: (detail: string) => E;
 }
 
@@ -34,10 +30,6 @@ const sameList = (
   actual.length === expected.length &&
   actual.every((entry, index) => entry === expected[index]);
 
-/**
- * Check a trusted asset against its size limit and pinned SHA-256, compile a
- * private copy, and require exactly the pinned import/export surface.
- */
 export const compilePinnedWasm = <E>(
   bytes: Uint8Array,
   asset: PinnedWasmAsset<E>,
@@ -50,8 +42,6 @@ export const compilePinnedWasm = <E>(
         ),
       );
     }
-    // Hash and compile one private copy so a caller cannot change the bytes
-    // between verification and compilation.
     const owned = Uint8Array.from(bytes);
     const digest = yield* Effect.tryPromise({
       try: () => globalThis.crypto.subtle.digest("SHA-256", owned.buffer),

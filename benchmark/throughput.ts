@@ -10,11 +10,6 @@ import {
   type RandomAccessByteSink,
 } from "../src/index.js";
 
-/**
- * A synthetic in-memory encode/decode workload for measuring codec overhead
- * outside libFLAC itself: mainly how often the fiber hands control back to the
- * scheduler. It has no I/O, so every scheduler yield is visible.
- */
 export interface ThroughputOptions {
   readonly seconds: number;
   readonly sampleRate: number;
@@ -27,7 +22,6 @@ export interface PhaseReceipt {
   readonly milliseconds: number;
   readonly realtime: number;
   readonly schedulerDispatches: number;
-  /** Longest interval without a scheduler dispatch: the worst-case wait for other fibers, timers, and interruption. */
   readonly longestDispatchGapMs: number;
 }
 
@@ -42,12 +36,6 @@ export interface ThroughputReceipt {
   readonly decode: PhaseReceipt;
 }
 
-/**
- * `default` reproduces Effect's own MixedScheduler dispatch (setImmediate when
- * the host has it, otherwise setTimeout(0)) while counting each dispatch.
- * `message` dispatches through a MessageChannel, the workaround a browser
- * consumer would otherwise have to install.
- */
 export type SchedulerKind = "default" | "message";
 
 export const defaultThroughputOptions: ThroughputOptions = {

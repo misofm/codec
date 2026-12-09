@@ -61,8 +61,6 @@ const abiError = (detail: string, cause?: unknown): FlacEncodeError =>
     ...(cause === undefined ? {} : { cause }),
   });
 
-// A fixed-memory module rejects growth with RangeError. Growth succeeding, or
-// any other exception, means the memory contract cannot be established.
 const probeFixedMemory = (
   memory: WebAssembly.Memory,
 ): FlacEncodeError | undefined => {
@@ -111,15 +109,9 @@ const validateExports = (
   }
   const growth = probeFixedMemory(memory);
   if (growth !== undefined) return Effect.fail(growth);
-  // Every required export is checked above before this structural narrowing.
   return Effect.succeed(raw as EncoderExports);
 };
 
-/**
- * Instantiate one fixed-memory encoder. The imported `write`/`seek` callbacks
- * run synchronously inside Wasm calls, so they stage bounded writes and record
- * the first failure instead of throwing; `endCall` hands both to Effect code.
- */
 export const instantiateEncoder = (
   module: WebAssembly.Module,
 ): Effect.Effect<EncoderAbi, FlacEncodeError> =>

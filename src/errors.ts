@@ -10,7 +10,6 @@ export const PcmInputErrorReason = Schema.Literals([
   "frame-count-mismatch",
 ]);
 
-/** A checked PCM contract violation. No samples from the failing block are used. */
 export class PcmInputError extends Schema.TaggedError<PcmInputError>()(
   "PcmInputError",
   {
@@ -39,7 +38,6 @@ export const FlacEncodeErrorReason = Schema.Literals([
   "streaminfo-mismatch",
 ]);
 
-/** A failure in the Wasm/libFLAC encoder boundary. */
 export class FlacEncodeError extends Schema.TaggedError<FlacEncodeError>()(
   "FlacEncodeError",
   {

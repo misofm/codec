@@ -53,11 +53,6 @@ interface CheckedEncodeOptions {
   readonly expectedFrames: bigint | undefined;
 }
 
-// Hand control back to the caller's Effect scheduler at least this often while
-// encoding. The fiber runtime also yields after its own operation budget
-// (`Scheduler.MaxOpsBeforeYield`). Yielding after every block instead cost one
-// scheduler dispatch per 4,096 frames, which browsers clamp to at least 4 ms
-// (setTimeout), so a 4-minute stereo track spent seconds idle in a worker.
 const ENCODE_TIME_SLICE_NANOS = 100_000_000n;
 
 const readUint16 = (bytes: Uint8Array, offset: number): number =>
@@ -110,10 +105,6 @@ const parseStreamInfo = (
     );
   }
 
-  // This pinned profile emits STREAMINFO followed by one terminal, empty-comment
-  // VORBIS_COMMENT block. Walk the declared metadata chain and require all bytes
-  // to have arrived so a malformed backend cannot return a truncated FLAC as a
-  // successful encode.
   if ((prefix[4]! & 0x80) !== 0)
     return Effect.fail(
       invalidStreamInfo(
@@ -365,9 +356,7 @@ const nativeFailure = (
   let nativeState: number | undefined;
   try {
     nativeState = resource.abi.exports.codec_encoder_state(resource.encoder);
-  } catch {
-    // The primary operation already failed; state is diagnostic only.
-  }
+  } catch {}
   return new FlacEncodeError({
     reason: NATIVE_FAILURE_REASON[phase],
     phase,
@@ -376,10 +365,6 @@ const nativeFailure = (
   });
 };
 
-/**
- * Make one bounded libFLAC call and collect the output it staged. Fails with the
- * first callback error, then a trap, then a native status other than `success`.
- */
 const callEncoder = (
   resource: EncoderResource,
   phase: EncoderPhase,
@@ -456,7 +441,6 @@ const createEncoder = (
       input % Int32Array.BYTES_PER_ELEMENT !== 0 ||
       input > memoryBytes - inputBytes
     ) {
-      // The invalid allocation is the primary typed failure.
       yield* Effect.ignore(
         Effect.try({
           try: () => abi.exports.codec_encoder_delete(encoder),
@@ -475,11 +459,6 @@ const createEncoder = (
     return { abi, encoder, input, released: false };
   });
 
-/**
- * Free the PCM input buffer and delete the encoder once. Both are attempted;
- * the first trap is reported. A successful encode surfaces it, while the scope
- * finalizer ignores it because a primary failure or interruption already exists.
- */
 const releaseEncoder = (
   resource: EncoderResource,
 ): Effect.Effect<void, FlacEncodeError> =>
@@ -511,17 +490,6 @@ const releaseEncoder = (
       ),
   });
 
-/**
- * Incrementally encode bounded right-justified interleaved PCM to native FLAC.
- *
- * The Effect is lazy. It awaits every staged random-access write before pulling
- * another PCM block. Synchronous Wasm calls are bounded but cannot be interrupted
- * mid-call. Interruption, timers, and other fibers are serviced whenever the fiber
- * yields: at asynchronous source/sink waits, after the runtime's operation budget
- * (`Scheduler.MaxOpsBeforeYield`), and at least once per 100 ms of encoding. A
- * failed or interrupted operation may leave partial sink bytes, and the caller
- * owns cleanup.
- */
 export const encodeFlac = <EI, RI, EO, RO>(
   source: Stream.Stream<Int32Array, EI, RI>,
   sink: RandomAccessByteSink<EO, RO>,

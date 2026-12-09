@@ -2,7 +2,6 @@
   (import "codec" "write" (func $write (param i64 i32 i32) (result i32)))
   (import "codec" "seek" (func $seek (param i64) (result i32)))
   (memory (export "memory") 256 256)
-  ;; Exact 86-byte empty output emitted by the pinned encoder for 8k mono PCM16.
   (data (i32.const 1024)
     "\66\4c\61\43\00\00\00\22\10\00\10\00\ff\ff\ff\00\00\00\01\f4\00\f0\00\00\00\00\d4\1d\8c\d9\8f\00\b2\04\e9\80\09\98\ec\f8\42\7e\84\00\00\28\20\00\00\00\72\65\66\65\72\65\6e\63\65\20\6c\69\62\46\4c\41\43\20\31\2e\35\2e\30\20\32\30\32\35\30\32\31\31\00\00\00\00")
   (func $malloc (param i32) (result i32) (i32.const 2048))

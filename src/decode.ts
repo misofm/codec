@@ -18,9 +18,7 @@ import { FlacDecoder, FLAC_DECODER_LIMITS } from "./decoder-wasm.js";
 export interface FlacDecodeOptions {
   readonly expectedFormat?: PcmFormat;
   readonly expectedFrames?: bigint;
-  /** Maximum size of each source element. Defaults to the fixed 256 KiB input-slot limit. */
   readonly maxInputChunkBytes?: number;
-  /** Maximum bytes libFLAC may read while parsing metadata. Defaults to 1 MiB. */
   readonly maxMetadataBytes?: number;
 }
 
@@ -29,7 +27,6 @@ export interface FlacMetadata {
   readonly format: PcmFormat;
   readonly minimumBlockFrames: number;
   readonly maximumBlockFrames: number;
-  /** STREAMINFO total samples, absent when the encoded value is zero (unknown). */
   readonly totalFrames?: bigint;
   readonly md5Present: boolean;
 }
@@ -39,7 +36,6 @@ export interface FlacPcm {
   readonly format: PcmFormat;
   readonly frameOffset: bigint;
   readonly frames: number;
-  /** Canonical interleaved signed PCM, packed little-endian at `format.bitsPerSample`. */
   readonly bytes: Uint8Array;
 }
 
@@ -253,7 +249,6 @@ const cleanupTrap = (cause: unknown): FlacDecodeError =>
     cause,
   });
 
-/** Leave any Asyncify state and delete the libFLAC decoder, once. */
 const deleteDecoder = (
   resource: DecoderResource,
 ): Effect.Effect<void, FlacDecodeError> =>
@@ -280,10 +275,6 @@ const deleteDecoder = (
     catch: cleanupTrap,
   });
 
-/**
- * Release the decoder and its Asyncify stack after a verified decode, reporting
- * the first cleanup trap. The scope finalizers then have nothing left to do.
- */
 const releaseDecoder = (
   resource: DecoderResource,
 ): Effect.Effect<void, FlacDecodeError> =>
@@ -304,9 +295,6 @@ const makeDecodeStream = <E, R>(
     (inputPull, _scope, resourceScope) =>
       Effect.gen(function* () {
         const service = yield* FlacDecoder;
-        // Both resources live until the output stream ends. Finalizers run in
-        // reverse order: the libFLAC decoder is deleted, then the Asyncify
-        // stack is freed.
         const abi = yield* acquireDecoderAbi(service.module).pipe(
           Scope.provide(resourceScope),
         );
@@ -609,13 +597,6 @@ const makeDecodeStream = <E, R>(
       }),
   );
 
-/**
- * Incrementally decode an ordinary native-FLAC byte stream. The returned Stream
- * pulls at most one bounded input element at each Asyncify suspension and emits
- * one bounded PCM block at a time. A `Complete` event is the only verified
- * success signal; early stream cancellation emits none and releases the Wasm
- * decoder through the stream scope.
- */
 export const decodeFlac = <E, R>(
   input: Stream.Stream<Uint8Array, E, R>,
   options: FlacDecodeOptions = {},
