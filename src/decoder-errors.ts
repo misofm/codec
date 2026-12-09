@@ -18,7 +18,6 @@ export const FlacDecodeErrorReason = Schema.Literals([
   "md5-mismatch",
 ]);
 
-/** A checked failure while loading or incrementally decoding a FLAC stream. */
 export class FlacDecodeError extends Schema.TaggedError<FlacDecodeError>()(
   "FlacDecodeError",
   {

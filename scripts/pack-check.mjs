@@ -214,7 +214,6 @@ try {
     const node = JSON.parse(
       run("node", ["compiled/server.js"], directory).trim(),
     );
-    // Bun bundles the installed tarball's portable entrypoint; no repository alias.
     run(
       "bun",
       [

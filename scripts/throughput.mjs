@@ -1,7 +1,3 @@
-// Measures encode/decode throughput and scheduler dispatches of the working
-// tree on Node, Bun, and browser workers. See benchmark/README.md.
-//
-// usage: node scripts/throughput.mjs [kinds=default] [rounds=3] [targets=node,bun,chromium,firefox,webkit]
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdir, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
@@ -40,7 +36,6 @@ const summarize = (runtime, receipts) => {
 
 const results = [];
 try {
-  // Wasm assets resolve relative to each bundle as ../wasm/*.wasm.
   await mkdir(join(scratch, "node"));
   await symlink(join(root, "wasm"), join(scratch, "wasm"));
   run("bun", [

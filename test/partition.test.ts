@@ -16,7 +16,6 @@ const format = new PcmFormat({
   bitsPerSample: 24,
 });
 
-// Small deterministic fixtures may be collected in tests; the codec itself streams.
 const encode = (
   blocks: ReadonlyArray<Int32Array>,
   frames: number,
@@ -70,7 +69,6 @@ test("silence, impulse, extrema, random, partial and empty vectors round-trip in
           const pcm = new Int32Array(frames * channels);
           const maximum = 2 ** (bitsPerSample - 1) - 1;
           let state = 0x13579bdf;
-          // One constant-silence frame, a sparse impulse frame, and a partial tail.
           for (let channel = 0; channel < channels; channel++) {
             pcm[(4096 + channel * 17) * channels + channel] = maximum;
             pcm[(4097 + channel * 17) * channels + channel] = -maximum - 1;

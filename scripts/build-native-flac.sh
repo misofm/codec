@@ -6,7 +6,6 @@ expected=f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920
 actual=$(sha256sum "$archive" | cut -d ' ' -f 1)
 test "$actual" = "$expected"
 work=$(mktemp -d "${TMPDIR:-/tmp}/codec-native-flac.XXXXXX")
-# Leave successful builds available to the caller; failed builds retain logs.
 tar -xf "$archive" -C "$work"
 mkdir "$work/build"
 cd "$work/build"

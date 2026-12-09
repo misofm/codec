@@ -78,7 +78,6 @@ beforeAll(async () => {
   encoded = storage.slice(0, length);
 });
 
-/** Capture the exports of every decoder instance created while `run` executes. */
 const captureDecoderInstances = (): Array<WebAssembly.Exports> => {
   const captured: Array<WebAssembly.Exports> = [];
   WebAssembly.instantiate = ((

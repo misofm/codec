@@ -17,7 +17,6 @@ export const PcmBitsPerSample = Schema.Literals([16, 24]).annotate({
   description: "Signed, right-justified integer PCM sample depth",
 });
 
-/** The validated PCM format accepted and returned by this package. */
 export class PcmFormat extends Schema.Class<PcmFormat>(
   "@misofm/codec/PcmFormat",
 )({

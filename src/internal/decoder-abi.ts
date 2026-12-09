@@ -143,7 +143,6 @@ const validateExports = (
         );
       }
     }
-    // Every required function export is checked above.
     const exports = raw as DecoderExports;
     const memory = exports.memory;
     if (!(memory instanceof WebAssembly.Memory)) {
@@ -176,7 +175,6 @@ const validateExports = (
     return exports;
   });
 
-// Fixed memory rejects growth; any exception counts as a refusal.
 const growsMemory = (memory: WebAssembly.Memory): boolean => {
   try {
     memory.grow(1);
@@ -186,7 +184,6 @@ const growsMemory = (memory: WebAssembly.Memory): boolean => {
   }
 };
 
-/** Allocate and describe the Asyncify data/stack region; returns its pointer. */
 const allocateAsyncifyStack = (
   exports: DecoderExports,
 ): Effect.Effect<number, FlacDecodeError> =>
@@ -225,14 +222,6 @@ const allocateAsyncifyStack = (
     }),
   );
 
-/**
- * Instantiate one fixed-memory decoder. The only suspension point is the
- * imported synchronous read callback; `invoke` moves that suspension into the
- * caller's Effect pull without owning or nesting a runtime.
- *
- * The caller owns `dispose`, which frees the Asyncify stack; prefer
- * `acquireDecoderAbi`, which registers it with the current scope.
- */
 export const instantiateDecoder = (
   module: WebAssembly.Module,
 ): Effect.Effect<DecoderAbi, FlacDecodeError> =>
@@ -244,8 +233,6 @@ export const instantiateDecoder = (
     let asyncifyData = 0;
     let disposed = false;
 
-    // Foreign callback boundary: runs synchronously inside a Wasm call, so it
-    // signals failure by throwing, which surfaces as a trap from `invoke`.
     const read = (pointer: number, maximumBytes: number): number => {
       const exports = decoderExports;
       if (exports === undefined)
@@ -364,12 +351,6 @@ export const instantiateDecoder = (
     });
   });
 
-/**
- * Instantiate a decoder whose Asyncify stack is released when the current scope
- * closes. Release is best-effort: a trap while releasing is ignored, because a
- * primary result, failure, or interruption already exists. Callers that must
- * observe cleanup traps call `dispose` themselves first; it is idempotent.
- */
 export const acquireDecoderAbi = (
   module: WebAssembly.Module,
 ): Effect.Effect<DecoderAbi, FlacDecodeError, Scope.Scope> =>

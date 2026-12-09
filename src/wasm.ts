@@ -10,7 +10,6 @@ export const FLAC_ENCODER_WASM_URL = new URL(
   import.meta.url,
 );
 
-// Updated only by the explicit reproducible Wasm build command.
 export const FLAC_ENCODER_WASM_SHA256 =
   "90da75c73784e7184ea6c27d3ea9509f74df2eda405d8ddc8f964d78a16a273e";
 
@@ -31,7 +30,6 @@ export interface FlacEncoderService {
   readonly module: WebAssembly.Module;
 }
 
-/** A Layer-scoped, compiled encoder module shared by independent encode calls. */
 export class FlacEncoder extends Context.Service<
   FlacEncoder,
   FlacEncoderService
@@ -74,7 +72,6 @@ const compileEncoder = (
       new FlacEncodeError({ reason: "wasm-abi", phase: "load", detail }),
   }).pipe(Effect.map((module) => ({ module })));
 
-/** Compile and validate trusted encoder Wasm bytes once for a Layer lifetime. */
 export const makeFlacEncoderLayer = (
   bytes: Uint8Array,
 ): Layer.Layer<FlacEncoder, FlacEncodeError> =>

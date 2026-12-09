@@ -37,7 +37,6 @@ export const scenarios = Effect.gen(function* () {
         for (let byte = 0; byte < bitsPerSample / 8; byte++)
           expected[i * (bitsPerSample / 8) + byte] = value >> (8 * byte);
       }
-      // Deliberately bounded test artifact; production consumers supply a file sink.
       const storage = new Uint8Array(expected.length + 65536);
       let resized = -1;
       let resizeCalls = 0;

@@ -16,7 +16,6 @@ import {
   loadFlacEncoderFromBytes,
 } from "./wasm.js";
 
-/** Load, compile, and validate the package encoder asset using Node/Bun file I/O. */
 export const loadFlacEncoder = Effect.tryPromise({
   try: (signal) => readFile(FLAC_ENCODER_WASM_URL, { signal }),
   catch: (cause) =>
@@ -28,11 +27,9 @@ export const loadFlacEncoder = Effect.tryPromise({
     }),
 }).pipe(Effect.flatMap(loadFlacEncoderFromBytes));
 
-/** Node/Bun Layer that loads the packaged encoder Wasm asset once. */
 export const FlacEncoderLive: Layer.Layer<FlacEncoder, FlacEncodeError> =
   Layer.effect(FlacEncoder, loadFlacEncoder);
 
-/** Load, compile, and validate the package decoder asset using Node/Bun file I/O. */
 export const loadFlacDecoder = Effect.tryPromise({
   try: (signal) => readFile(FLAC_DECODER_WASM_URL, { signal }),
   catch: (cause) =>
@@ -44,6 +41,5 @@ export const loadFlacDecoder = Effect.tryPromise({
     }),
 }).pipe(Effect.flatMap(loadFlacDecoderFromBytes));
 
-/** Node/Bun Layer that loads the packaged decoder Wasm asset once. */
 export const FlacDecoderLive: Layer.Layer<FlacDecoder, FlacDecodeError> =
   Layer.effect(FlacDecoder, loadFlacDecoder);

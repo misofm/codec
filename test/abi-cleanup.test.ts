@@ -15,8 +15,6 @@ import {
   type RandomAccessByteSink,
 } from "../src/index.js";
 
-// Auditable WAT sources live in test/fixtures/*.wat. The embedded compiled bytes
-// keep ordinary tests independent of an external WABT installation.
 const ENCODER_DELETE_TRAP =
   "AGFzbQEAAAABJgZgA35/fwF/YAF+AX9gAX8Bf2ABfwBgBX9/f39/AX9gA39/fwF/AhwCBWNvZGVjBXdyaXRlAAAFY29kZWMEc2VlawABAwkIAgMEAgUCAgMFBgEBgAKAAgerAQkGbWVtb3J5AgAGbWFsbG9jAAIEZnJlZQADEWNvZGVjX2VuY29kZXJfbmV3AAQSY29kZWNfZW5jb2Rlcl9pbml0AAUhY29kZWNfZW5jb2Rlcl9wcm9jZXNzX2ludGVybGVhdmVkAAYUY29kZWNfZW5jb2Rlcl9maW5pc2gABxNjb2RlY19lbmNvZGVyX3N0YXRlAAgUY29kZWNfZW5jb2Rlcl9kZWxldGUACQozCAUAQYAQCwIACwUAQYACCw8AQgBBgAhB1gAQABpBAAsEAEEBCwQAQQELBABBAAsDAAALC10BAEGACAtWZkxhQwAAACIQABAA////AAAAAfQA8AAAAADUHYzZjwCyBOmACZjs+EJ+hAAAKCAAAAByZWZlcmVuY2UgbGliRkxBQyAxLjUuMCAyMDI1MDIxMQAAAAA=";
 const DECODER_DELETE_TRAP =

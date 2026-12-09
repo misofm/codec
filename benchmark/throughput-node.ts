@@ -24,5 +24,4 @@ console.log(
     receipts,
   }),
 );
-// A MessageChannel scheduler port can keep Bun alive after the work finishes.
 process.exit(0);

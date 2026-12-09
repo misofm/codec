@@ -18,12 +18,6 @@ import { FlacDecoderLive } from "../src/node.js";
 
 const nativeFlac = process.env.CODEC_NATIVE_FLAC;
 
-/*
- * Independent fixture: native libFLAC 1.5.0 `flac -8 --lax
- * --blocksize=65535` over 65,535 stereo PCM24 frames generated from xorshift
- * seed 1234567. It proves that an encoded frame larger than the 256 KiB host
- * input slot resumes across many Asyncify pulls.
- */
 test.skipIf(nativeFlac === undefined)(
   "decodes a maximum-size FLAC block across bounded input pulls",
   async () => {
